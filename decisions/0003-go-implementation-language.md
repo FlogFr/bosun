@@ -1,6 +1,6 @@
 # ADR-0003: Go as implementation language
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** —
 

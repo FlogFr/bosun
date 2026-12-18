@@ -1,6 +1,6 @@
 # ADR-0002: User and admin documentation with Zensical
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** —
 
