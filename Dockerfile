@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Bosun container image for linux/amd64 and linux/arm64.
 #
-# Spec: DIST-001, DIST-002
+# Spec: DIST-001, DIST-002, PERF-006
 # Decision: ADR-0004 — Go cross-compiles on the build platform (no QEMU
 # emulation, fast arm64 builds on x86 and the reverse); the runtime image is
 # distroless/static: no shell, no package manager, a few MB.

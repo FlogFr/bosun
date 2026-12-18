@@ -38,7 +38,8 @@ the source repository.
     ```
 
 The image contains only the Bosun binary, on a minimal base image with no
-shell. It runs as the non-root user `65532`.
+shell. It is smaller than 40 MB on each platform and runs as the non-root
+user `65532`.
 
 ## Build the binary
 

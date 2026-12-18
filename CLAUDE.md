@@ -395,9 +395,9 @@ Record the answer in a spec or an ADR, then remove it from this list.
 - **Google groups**: Google ID tokens have no `groups` claim. Fetch groups from
   the Workspace Directory API, or map users by email or domain?
 - **Audit sinks**: stdout, file, webhook, other? If a sink is down, does Bosun
-  block, buffer or drop?
+  block, buffer or drop? The answer must fit the latency budget (PERF-001).
 - **Audit depth**: metadata only, or request and response bodies? How are
-  Secrets redacted?
+  Secrets redacted? Bodies must stay streamed (PERF-004).
 - **Authorization**: does Bosun only add identity and audit, or does it also
   enforce its own policies on top of RBAC?
 - **Streaming**: `exec`, `attach`, `port-forward` (protocol upgrades) and
