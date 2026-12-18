@@ -173,12 +173,15 @@ Writing rules:
 
 **File `status:`** (front matter):
 
-- `draft`: not in force yet.
-- `active`: in force. `spec-check` enforces it.
+- `draft`: under discussion. The maintainer has not approved it yet.
+- `active`: approved. `spec-check` enforces every requirement that has no
+  marker.
 - `deprecated`: still in force, removal is planned.
 
-A spec moves to `active` in the same commit as its code, tests and docs.
-Its "Open questions" section must be empty by then.
+A spec becomes `active` when the maintainer approves it. Its "Open questions"
+section must be empty by then. A requirement that is approved but not built
+yet keeps the `*(planned)*` marker. It loses the marker in the same commit as
+its code, tests and docs.
 
 ## 5. Traceability in code
 
