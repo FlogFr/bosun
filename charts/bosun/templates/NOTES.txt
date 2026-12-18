@@ -1,0 +1,8 @@
+Bosun is installed: {{ include "bosun.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+Clients reach it on the Service {{ include "bosun.fullname" . }}, port {{ .Values.service.port }} (HTTPS).
+Expose it with an Ingress in TLS passthrough or a LoadBalancer Service, then
+give users a kubeconfig that points at it: see the user guide, "Log in".
+
+Check that Bosun is ready:
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "bosun.fullname" . }}

@@ -2,15 +2,30 @@
 
 This guide is for administrators who install, configure and operate Bosun.
 
-- [Build from source](build.md): binary and container image for amd64 and arm64.
+Bosun authenticates each request with an OpenID Connect identity provider,
+then forwards it to the Kubernetes API server, which applies RBAC to the real
+user. Bosun runs in front of one cluster: run one Bosun per cluster.
 
-It will also cover:
+## Install
 
-- installing Bosun with Helm,
-- connecting an identity provider (Keycloak, Google),
-- the configuration reference,
-- audit events, logs and traces,
-- security hardening, upgrades and operations.
+- [Install with Helm](install-helm.md): run Bosun in a Kubernetes cluster.
+- [Run outside a cluster](outside-cluster.md): as a container or a systemd
+  service.
+- [Build from source](build.md): binary and container image for amd64 and
+  arm64.
+
+## Connect
+
+- Identity providers: [Keycloak](keycloak.md), [Google](google.md).
+- Clusters: [Talos](talos.md), [Amazon EKS](eks.md).
+
+## Operate
+
+- [Configuration reference](configuration.md): every key, its type and
+  default.
+- [Logs and health checks](logs.md).
+- [Security](security.md): what Bosun protects, and what you must protect.
 
 !!! note
-    Bosun is not released yet: the gateway itself is under development.
+    Audit events and traces are not available yet. Until then, Bosun's
+    request logs record who did what.

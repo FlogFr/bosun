@@ -54,6 +54,20 @@ nav:
   - Home: index.md
   - User guide:
       - user/index.md
+      - user/login.md
+      - user/errors.md
   - Administrator guide:
       - admin/index.md
-      - admin/build.md
+      - Install:
+          - admin/install-helm.md
+          - admin/outside-cluster.md
+          - admin/build.md
+      - Connect:
+          - admin/keycloak.md
+          - admin/google.md
+          - admin/talos.md
+          - admin/eks.md
+      - Operate:
+          - admin/configuration.md
+          - admin/logs.md
+          - admin/security.md

@@ -1,0 +1,11 @@
+# Spec: HELM-001, HELM-002, HELM-003
+apiVersion: v2
+name: bosun
+description: Authenticating, auditing gateway for the Kubernetes API
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/FlogFr/bosun
+sources:
+  - https://github.com/FlogFr/bosun
+keywords: [kubernetes, gateway, oidc, keycloak, google, audit]

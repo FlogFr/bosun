@@ -1,6 +1,6 @@
 # ADR-0007: EKS authentication with the AWS SDK for Go v2
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** UPSTR-010, UPSTR-011, UPSTR-012
 

@@ -1,7 +1,7 @@
 ---
 prefix: AUTHN
 title: Authentication with OIDC
-status: draft
+status: active
 ---
 
 # Authentication with OIDC

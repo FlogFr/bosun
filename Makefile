@@ -13,19 +13,25 @@ GOLANGCI_LINT_VERSION ?= v2.16.0
 GOVERSION := $(shell $(GO) env GOVERSION 2>/dev/null)
 GOLANGCI_LINT_DIR := bin/tools/golangci-lint-$(GOLANGCI_LINT_VERSION)-$(GOVERSION)
 GOLANGCI_LINT := $(GOLANGCI_LINT_DIR)/golangci-lint
+HELM_VERSION ?= v4.3.3
+HELM_DIR  := bin/tools/helm-$(HELM_VERSION)
+HELM      := $(HELM_DIR)/helm
+# Kubernetes version of the kube-apiserver and etcd used by test-e2e.
+ENVTEST_K8S_VERSION ?= 1.37.0
+ENVTEST_DIR := bin/tools/envtest-$(ENVTEST_K8S_VERSION)
 LDFLAGS   := -s -w -X main.version=$(VERSION)
 
 empty :=
 space := $(empty) $(empty)
 comma := ,
 
-.PHONY: help check spec-check lint test test-docker test-image bench \
+.PHONY: help check spec-check lint test test-chart test-e2e test-docker test-image bench \
         build build-all image images docs docs-serve clean
 
 help: ## List available targets
-	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
 
-check: spec-check lint test build-all docs ## Run all checks that need no Docker (before every commit)
+check: spec-check lint test test-chart test-e2e build-all docs ## Run all checks that need no Docker (before every commit)
 
 spec-check: ## Verify traceability between specs and code/tests
 	@hack/spec-check.sh
@@ -39,6 +45,25 @@ test: ## Unit tests. Filters: SPEC=<ID|PREFIX>, RUN=<regex>, PKG=<package>
 	fi; \
 	set -x; $(GO) test -race -count=1 $${run:+-run "$$run"} $(PKG)
 
+test-chart: $(HELM) ## Render and check the Helm chart with a pinned helm
+	HELM='$(abspath $(HELM))' $(GO) test -tags chart -count=1 ./test/chart/
+
+test-e2e: $(ENVTEST_DIR)/.installed ## End-to-end tests against a real kube-apiserver (no cluster needed)
+	ENVTEST_DIR='$(abspath $(ENVTEST_DIR))' $(GO) test -tags e2e -race -count=1 ./test/e2e/
+
+# Decision: helm is installed at a pinned version from source, like
+# golangci-lint, so the chart tests do not depend on what is on PATH.
+$(HELM):
+	GOBIN='$(abspath $(HELM_DIR))' GOTOOLCHAIN='$(GOVERSION)' \
+	  $(GO) install helm.sh/helm/v4/cmd/helm@$(HELM_VERSION)
+
+# Decision: test-e2e runs a real etcd and kube-apiserver as local processes
+# (the envtest binaries of controller-tools), not kind: no Docker is needed,
+# and the tests start in about a second on amd64 and arm64.
+$(ENVTEST_DIR)/.installed: hack/envtest-install.sh
+	hack/envtest-install.sh '$(ENVTEST_K8S_VERSION)' '$(ENVTEST_DIR)'
+	@touch $@
+
 test-docker: ## Unit tests inside Docker (no local Go needed)
 	docker build --target test .
 
@@ -51,7 +76,7 @@ bench: ## Benchmarks with memory stats (RUN=<regex> to filter)
 lint: $(GOLANGCI_LINT) ## gofmt, go vet and golangci-lint (pinned version, built on first run)
 	@out="$$(gofmt -l $$(git ls-files --cached --others --exclude-standard '*.go'))"; \
 	if [ -n "$$out" ]; then echo "gofmt needed on:"; echo "$$out"; exit 1; fi
-	$(GO) vet $(PKG)
+	$(GO) vet -tags chart,e2e $(PKG)
 	$(GOLANGCI_LINT) run $(PKG)
 
 # Decision: golangci-lint is installed at a pinned version, not taken from

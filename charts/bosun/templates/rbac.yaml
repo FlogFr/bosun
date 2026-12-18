@@ -1,0 +1,33 @@
+{{- /*
+Spec: HELM-001
+Decision: ADR-0005 — Bosun's only right is to impersonate users and groups;
+RBAC bound to those users and groups decides what each request may do.
+Service accounts are not impersonable: users cannot pose as workloads.
+*/}}
+{{- if .Values.rbac.create }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "bosun.fullname" . }}-impersonator
+  labels:
+    {{- include "bosun.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["users", "groups"]
+    verbs: ["impersonate"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "bosun.fullname" . }}-impersonator
+  labels:
+    {{- include "bosun.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "bosun.fullname" . }}-impersonator
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "bosun.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

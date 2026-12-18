@@ -21,6 +21,7 @@ request is:
 | `docs/`      | User and administrator documentation, built to HTML  | How to **use and run** Bosun |
 | code         | `cmd/`, `internal/`, `charts/`, … (Go, Helm)         | **How** it works             |
 | `Dockerfile` | Container image for `linux/amd64` and `linux/arm64`  | How it ships                 |
+| `test/`      | Chart tests and end-to-end tests (build tags)        | —                            |
 | `hack/`      | Dev scripts (`spec-check.sh`, `image-test.sh`, …)    | —                            |
 
 Stack: Go (ADR-0003), Kubernetes ecosystem libraries, OpenTelemetry, structured
@@ -322,9 +323,13 @@ guess.
   no Docker. Keep it that way: use fakes and `httptest`, never a real IdP.
 - `make test SPEC=AUTHN-001` runs the tests of one requirement.
   `make test SPEC=AUTHN` runs the tests of a whole spec.
-- Tests that need a cluster (kind) or Docker get their own target, for example
-  `make test-e2e`, to add with the first proxy feature. That target must start
-  and stop everything it needs by itself.
+- Tests that need more than Go get their own target and build tag, in
+  `test/`: `make test-chart` renders the Helm chart with a pinned helm, and
+  `make test-e2e` runs Bosun in front of a real kube-apiserver and etcd,
+  started as local processes from pinned, hash-checked binaries. Each target
+  installs and starts everything it needs by itself, and stops it. Neither
+  needs Docker or network beyond the first download. `SPEC=` filters only
+  `make test`.
 - Each new kind of test gets a make target, an entry in §10 and a line in
   `make help`.
 - Every requirement has an automated test. Prefer table-driven tests. Test
@@ -363,8 +368,10 @@ Run `make` alone to list every target.
 
 | Command                         | Purpose                                                              |
 |---------------------------------|----------------------------------------------------------------------|
-| `make check`                    | Every check that needs no Docker: spec-check, lint, test, build-all, docs. Run it before every commit. |
+| `make check`                    | Every check that needs no Docker: spec-check, lint, test, test-chart, test-e2e, build-all, docs. Run it before every commit. |
 | `make test`                     | Unit tests with the race detector. Filters: `SPEC=<ID or PREFIX>`, `RUN=<regex>`, `PKG=<package>`. |
+| `make test-chart`               | Render the Helm chart with a pinned helm (installed in `bin/tools/`) and check it. |
+| `make test-e2e`                 | End-to-end tests: Bosun in front of a real kube-apiserver and etcd (pinned binaries in `bin/tools/`). |
 | `make test-docker`              | Unit tests inside Docker. No local Go needed.                        |
 | `make test-image`               | Build the image for amd64 and arm64, then check its platform, its non-root user and `--version`. |
 | `make bench`                    | Benchmarks with memory stats (`RUN=<regex>`)                         |
@@ -386,19 +393,7 @@ Add a footer that lists the requirements involved:
 Nobody has decided these yet. When a task touches one, challenge it (§3).
 Record the answer in a spec or an ADR, then remove it from this list.
 
-- **Topology**: one central gateway for many clusters, or one Bosun per cluster?
-- **Forwarded identity**: Kubernetes impersonation (Bosun's ServiceAccount with
-  `impersonate` rights), or pass-through of the OIDC token (the API server
-  trusts the IdP)?
-- **Client login**: kubectl `exec` credential plugin (for example kubelogin), a
-  Bosun CLI, or a browser or device flow?
-- **Google groups**: Google ID tokens have no `groups` claim. Fetch groups from
-  the Workspace Directory API, or map users by email or domain?
 - **Audit sinks**: stdout, file, webhook, other? If a sink is down, does Bosun
   block, buffer or drop? The answer must fit the latency budget (PERF-001).
 - **Audit depth**: metadata only, or request and response bodies? How are
   Secrets redacted? Bodies must stay streamed (PERF-004).
-- **Authorization**: does Bosun only add identity and audit, or does it also
-  enforce its own policies on top of RBAC?
-- **Streaming**: `exec`, `attach`, `port-forward` (protocol upgrades) and
-  `watch` requests.

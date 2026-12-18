@@ -9,7 +9,9 @@ sure every request is:
 - **forwarded** to the Kubernetes API, where Kubernetes RBAC still applies.
 
 !!! warning "Early development"
-    Bosun is not released yet. These pages grow with each feature.
+    Bosun is not released yet. Authentication with Keycloak, Google and other
+    OIDC providers, request logs and the Helm chart are available; audit
+    events and traces are not yet.
 
 ## Where to start
 

@@ -1,6 +1,6 @@
 # ADR-0005: Forward identity with impersonation, one Bosun per cluster
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** `specs/proxy.md`, `specs/upstream.md`, `specs/helm.md`
 

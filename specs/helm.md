@@ -1,7 +1,7 @@
 ---
 prefix: HELM
 title: Helm chart
-status: draft
+status: active
 ---
 
 # Helm chart

@@ -1,6 +1,6 @@
 # ADR-0006: Client login with kubelogin, token validation with go-oidc
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** `specs/authn-oidc.md`
 

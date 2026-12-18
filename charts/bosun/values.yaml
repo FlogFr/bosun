@@ -1,0 +1,74 @@
+# Values of the Bosun Helm chart.
+# Configuration reference: https://github.com/FlogFr/bosun/blob/main/docs/admin/configuration.md
+
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/flogfr/bosun
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Bosun's configuration file, without `listen` and `health`, which the chart
+# sets. See the configuration reference for every key.
+config:
+  # At least one identity provider is required. Example:
+  #   - name: keycloak
+  #     issuerURL: https://sso.example.com/realms/acme
+  #     clientID: kubernetes
+  identityProviders: []
+  # Empty: forward to the API server of the cluster Bosun runs in.
+  upstream: {}
+  limits: {}
+
+tls:
+  # Name of a Secret of type kubernetes.io/tls with the gateway certificate
+  # (tls.crt, tls.key), for example one that cert-manager maintains. Required.
+  secretName: ""
+
+serviceAccount:
+  create: true
+  # Defaults to the release's full name.
+  name: ""
+  # For example eks.amazonaws.com/role-arn, for IRSA.
+  annotations: {}
+
+rbac:
+  # Spec: HELM-001
+  # Grant the service account the `impersonate` verb on users and groups in
+  # this cluster. Set to false when Bosun forwards to another cluster: grant
+  # the right there to Bosun's upstream credential instead.
+  create: true
+
+service:
+  type: ClusterIP
+  port: 443
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# Extra environment variables, for example AWS_REGION.
+env: []
+# Extra volumes and mounts, for example the CA and token files of an upstream
+# outside this cluster.
+extraVolumes: []
+extraVolumeMounts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+priorityClassName: ""

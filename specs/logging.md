@@ -1,7 +1,7 @@
 ---
 prefix: LOG
 title: Logs
-status: draft
+status: active
 ---
 
 # Logs

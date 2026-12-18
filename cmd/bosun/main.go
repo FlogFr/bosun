@@ -2,11 +2,18 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/FlogFr/bosun/internal/config"
+	"github.com/FlogFr/bosun/internal/server"
 )
 
 // version is set at build time with -ldflags "-X main.version=<version>".
@@ -17,19 +24,24 @@ import (
 var version = "dev"
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	// Spec: PROXY-020
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	code := run(ctx, os.Args[1:], os.Stdout, os.Stderr, server.Options{})
+	stop()
+	os.Exit(code)
 }
 
 // run executes Bosun with the given arguments and returns the exit code.
 //
-// Decision: arguments and output streams are parameters so that tests drive
-// the real entry point without spawning a process.
-func run(args []string, stdout, stderr io.Writer) int {
+// Decision: arguments, output streams and server options are parameters so
+// that tests drive the real entry point without spawning a process.
+func run(ctx context.Context, args []string, stdout, stderr io.Writer, opts server.Options) int {
 	fs := flag.NewFlagSet("bosun", flag.ContinueOnError)
 	// Decision: silence the flag package and print errors and usage ourselves,
 	// because help goes to stdout but errors go to stderr (CLI-002, CLI-003).
 	fs.SetOutput(io.Discard)
 	showVersion := fs.Bool("version", false, "print the version and exit")
+	configPath := fs.String("config", "", "path to the YAML configuration `file`")
 
 	// Decision: write errors on stdout and stderr are ignored (`_, _ =`): there
 	// is no other channel to report them, and the exit code still tells the
@@ -51,6 +63,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		usage(stderr)
 		return 2
 	}
+	// Spec: CLI-002
+	if fs.NArg() > 0 {
+		_, _ = fmt.Fprintf(stderr, "unexpected argument %q\n", fs.Arg(0))
+		usage(stderr)
+		return 2
+	}
 
 	if *showVersion {
 		// Spec: CLI-001
@@ -59,8 +77,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	// Spec: CLI-002
-	// Decision: the gateway is not implemented yet, so starting without a flag
-	// is a usage error rather than a silent no-op.
-	usage(stderr)
-	return 2
+	if *configPath == "" {
+		_, _ = fmt.Fprintln(stderr, "missing --config")
+		usage(stderr)
+		return 2
+	}
+
+	// Spec: CLI-004, CLI-005
+	cfg, err := config.Load(*configPath)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "bosun: %v\n", err)
+		return 1
+	}
+	// Spec: LOG-001
+	opts.Version = version
+	if opts.Logger == nil {
+		opts.Logger = slog.New(slog.NewJSONHandler(stdout, nil))
+	}
+	if err := server.Run(ctx, cfg, opts); err != nil {
+		// Spec: CLI-005 — Bosun refuses to start.
+		_, _ = fmt.Fprintf(stderr, "bosun: %v\n", err)
+		return 1
+	}
+	return 0
 }

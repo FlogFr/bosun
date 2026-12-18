@@ -1,7 +1,7 @@
 ---
 prefix: UPSTR
 title: Upstream connection
-status: draft
+status: active
 ---
 
 # Upstream connection

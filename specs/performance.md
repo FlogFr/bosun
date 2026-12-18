@@ -23,7 +23,7 @@ can sit in front of every cluster at no noticeable cost.
 - **PERF-001** *(planned)* While serving 500 requests per second on 1 CPU core, Bosun shall add at most `5 ms` to the p99 latency of non-streaming requests.
 - **PERF-002** *(planned)* While idle, Bosun shall use at most `32 MiB` of resident memory.
 - **PERF-003** *(planned)* While serving 500 requests per second, Bosun shall use at most `128 MiB` of resident memory.
-- **PERF-004** *(planned)* Bosun shall forward request and response bodies as streams, without holding a whole body in memory.
+- **PERF-004** Bosun shall forward request and response bodies as streams, without holding a whole body in memory.
 - **PERF-005** *(planned)* When started, Bosun shall be ready to serve within `2 s`, excluding the time the IdP takes to answer.
 - **PERF-006** Bosun's container image shall be at most `40 MB` (40,000,000 bytes, uncompressed) on each platform.
 - **PERF-007** *(planned)* Where a memory limit is set on its container, Bosun shall keep its heap under that limit by tuning its garbage collector to it.

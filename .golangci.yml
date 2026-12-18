@@ -10,3 +10,7 @@ linters:
     - gosec       # security problems
     - misspell
     - noctx       # HTTP requests without a context cannot be cancelled
+
+run:
+  # Lint the chart and end-to-end tests too; they build only with these tags.
+  build-tags: [chart, e2e]

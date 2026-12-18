@@ -1,6 +1,6 @@
 # ADR-0008: One YAML configuration file
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-18
 - **Specs:** CLI-004, CLI-005
 

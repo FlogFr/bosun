@@ -1,7 +1,7 @@
 ---
 prefix: PROXY
 title: Request forwarding
-status: draft
+status: active
 ---
 
 # Request forwarding
