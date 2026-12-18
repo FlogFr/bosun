@@ -1,0 +1,59 @@
+# Bosun documentation — built to HTML with `make docs` (see CLAUDE.md §7).
+# Decision: ADR-0002 — built with Zensical (reads this MkDocs-format file),
+# strict build, version pinned in docs/requirements.txt.
+site_name: Bosun
+site_description: Authenticating, auditing gateway for the Kubernetes API
+repo_url: https://github.com/FlogFr/bosun
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+exclude_docs: |
+  requirements.txt
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - User guide:
+      - user/index.md
+  - Administrator guide:
+      - admin/index.md
+      - admin/build.md

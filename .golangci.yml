@@ -1,0 +1,12 @@
+# golangci-lint configuration (version pinned in the Makefile: GOLANGCI_LINT_VERSION).
+# Decision: default linters plus security and HTTP-correctness linters, because
+# Bosun is a security boundary that proxies HTTP.
+version: "2"
+
+linters:
+  enable:
+    - bodyclose   # unclosed HTTP response bodies leak connections and memory
+    - errorlint   # wrapped errors compared with == or type assertions
+    - gosec       # security problems
+    - misspell
+    - noctx       # HTTP requests without a context cannot be cancelled

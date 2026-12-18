@@ -1,0 +1,10 @@
+# Keep the build context small: only what `go build` and `go test` need.
+.git
+.venv-docs
+site
+bin
+dist
+docs
+specs
+decisions
+*.md

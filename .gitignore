@@ -1,0 +1,15 @@
+# Docs build output and toolchain
+/site/
+/.venv-docs/
+
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,3 @@
+# Documentation toolchain, pinned. Installed by `make docs` into .venv-docs/.
+# Decision: ADR-0002 — Zensical reads mkdocs.yml; Material for MkDocs is EOL in May 2027.
+zensical==0.1.7

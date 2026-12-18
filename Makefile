@@ -1,0 +1,104 @@
+# Bosun developer commands. `make` alone lists them.
+# Keep the table in CLAUDE.md §10 in sync with this file.
+.DEFAULT_GOAL := help
+
+GO        ?= go
+PYTHON    ?= python3
+DOCS_VENV ?= .venv-docs
+PLATFORMS ?= linux/amd64 linux/arm64
+IMAGE     ?= ghcr.io/flogfr/bosun
+VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+PKG       ?= ./...
+GOLANGCI_LINT_VERSION ?= v2.16.0
+GOVERSION := $(shell $(GO) env GOVERSION 2>/dev/null)
+GOLANGCI_LINT_DIR := bin/tools/golangci-lint-$(GOLANGCI_LINT_VERSION)-$(GOVERSION)
+GOLANGCI_LINT := $(GOLANGCI_LINT_DIR)/golangci-lint
+LDFLAGS   := -s -w -X main.version=$(VERSION)
+
+empty :=
+space := $(empty) $(empty)
+comma := ,
+
+.PHONY: help check spec-check lint test test-docker test-image bench \
+        build build-all image images docs docs-serve clean
+
+help: ## List available targets
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
+
+check: spec-check lint test build-all docs ## Run all checks that need no Docker (before every commit)
+
+spec-check: ## Verify traceability between specs and code/tests
+	@hack/spec-check.sh
+
+## ---- Tests -------------------------------------------------------------
+
+test: ## Unit tests. Filters: SPEC=<ID|PREFIX>, RUN=<regex>, PKG=<package>
+	@run='$(RUN)'; \
+	if [ -n '$(SPEC)' ]; then \
+	  run="$$(hack/spec-tests.sh '$(SPEC)')" || { echo "no test carries 'Verifies: $(SPEC)'" >&2; exit 1; }; \
+	fi; \
+	set -x; $(GO) test -race -count=1 $${run:+-run "$$run"} $(PKG)
+
+test-docker: ## Unit tests inside Docker (no local Go needed)
+	docker build --target test .
+
+test-image: ## Build the image for every platform and check it (needs Docker)
+	PLATFORMS='$(PLATFORMS)' hack/image-test.sh
+
+bench: ## Benchmarks with memory stats (RUN=<regex> to filter)
+	$(GO) test -run '^$$' -bench '$(or $(RUN),.)' -benchmem $(PKG)
+
+lint: $(GOLANGCI_LINT) ## gofmt, go vet and golangci-lint (pinned version, built on first run)
+	@out="$$(gofmt -l $$(git ls-files --cached --others --exclude-standard '*.go'))"; \
+	if [ -n "$$out" ]; then echo "gofmt needed on:"; echo "$$out"; exit 1; fi
+	$(GO) vet $(PKG)
+	$(GOLANGCI_LINT) run $(PKG)
+
+# Decision: golangci-lint is installed at a pinned version, not taken from
+# PATH, and built with the project's Go toolchain (GOTOOLCHAIN): a linter built
+# with an older Go refuses newer code, and every contributor gets the same
+# linters. The path holds both versions, so a bump of either rebuilds it.
+$(GOLANGCI_LINT):
+	GOBIN='$(abspath $(GOLANGCI_LINT_DIR))' GOTOOLCHAIN='$(GOVERSION)' \
+	  $(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+
+## ---- Build -------------------------------------------------------------
+
+build: ## Build bin/bosun for this machine
+	CGO_ENABLED=0 $(GO) build -trimpath -ldflags '$(LDFLAGS)' -o bin/bosun ./cmd/bosun
+
+# Verifies: DIST-001 — the binary half: every platform must cross-compile.
+build-all: ## Cross-compile bin/bosun-<os>-<arch> for every platform in PLATFORMS
+	@for p in $(PLATFORMS); do \
+	  os=$${p%/*}; arch=$${p#*/}; \
+	  echo "build $$os/$$arch -> bin/bosun-$$os-$$arch"; \
+	  CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags '$(LDFLAGS)' \
+	    -o bin/bosun-$$os-$$arch ./cmd/bosun || exit 1; \
+	done
+
+image: ## Build the container image for this machine ($(IMAGE):$(VERSION))
+	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
+
+# Spec: DIST-001
+images: ## Build the image for all PLATFORMS in one manifest; PUSH=1 pushes it
+	docker buildx build --platform $(subst $(space),$(comma),$(strip $(PLATFORMS))) \
+	  --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) \
+	  $(if $(PUSH),--push,--output type=cacheonly) .
+
+## ---- Docs --------------------------------------------------------------
+
+# Decision: ADR-0002 — docs toolchain isolated in a virtualenv, reinstalled
+# only when docs/requirements.txt changes.
+$(DOCS_VENV)/.installed: docs/requirements.txt
+	$(PYTHON) -m venv $(DOCS_VENV)
+	$(DOCS_VENV)/bin/pip install --quiet --disable-pip-version-check -r docs/requirements.txt
+	@touch $@
+
+docs: $(DOCS_VENV)/.installed ## Build the HTML documentation into site/ (strict)
+	$(DOCS_VENV)/bin/zensical build --strict
+
+docs-serve: $(DOCS_VENV)/.installed ## Live preview on http://localhost:8000
+	$(DOCS_VENV)/bin/zensical serve
+
+clean: ## Remove build outputs and the docs toolchain
+	rm -rf bin site $(DOCS_VENV)
