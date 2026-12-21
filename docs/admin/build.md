@@ -1,8 +1,8 @@
 # Build from source
 
 Bosun runs on **Intel/AMD** (`linux/amd64`) and **ARM** (`linux/arm64`) nodes.
-You can build the binary and the container image for both platforms from
-the source repository.
+Each [release](releases.md) ships the binary, the image and the chart for
+both platforms. You can also build them yourself from the source repository.
 
 ## Requirements
 
@@ -47,6 +47,15 @@ user `65532`.
 make build        # bin/bosun, for this machine
 make build-all    # bin/bosun-linux-amd64 and bin/bosun-linux-arm64
 ```
+
+## Package a release
+
+```sh
+make dist VERSION=v0.1.0
+```
+
+This command builds, in `dist/`, the same files as a published release: one
+archive per platform, the Helm chart and `SHA256SUMS`, then checks them.
 
 ## Check the version
 

@@ -13,14 +13,15 @@ with the least privilege and a hardened pod by default.
 
 - In: the chart in `charts/bosun/`, the RBAC it creates, the pod's security
   settings and probes.
-- Out: publishing the chart to a registry (future spec), installing an IdP or
-  cert-manager.
+- Out: publishing the chart to a chart registry (DIST-005 attaches it to each
+  release), installing an IdP or cert-manager.
 
 ## Requirements
 
 - **HELM-001** Bosun's Helm chart shall grant Bosun's service account only the `impersonate` verb, on `users` and `groups`.
 - **HELM-002** Bosun's Helm chart shall run Bosun as a non-root user, with a read-only root filesystem, no privilege escalation and every Linux capability dropped.
 - **HELM-003** Bosun's Helm chart shall set the pod's liveness probe to `/healthz` and its readiness probe to `/readyz`.
+- **HELM-004** Where `image.tag` is not set, Bosun's Helm chart shall run the container image of the release that the chart belongs to.
 
 ## Open questions
 

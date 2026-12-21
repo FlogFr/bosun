@@ -27,3 +27,5 @@ here before using a new concept in a spec.
 | **Health listener** | The HTTP address where Bosun answers health checks (`/healthz`, `/readyz`). |
 | **Request log line** | The JSON log line that Bosun writes for each request on the gateway listener. It is an operational log, not an audit event. |
 | **Refuse to start** | Print the error to standard error and exit with code `1` without serving (CLI-005). |
+| **Release** | A numbered version of Bosun (`v<major>.<minor>.<patch>`), published from one commit of `main` with its binaries, container image and Helm chart. |
+| **Release pipeline** | The automated workflow that checks each commit of `main` and publishes its release. |

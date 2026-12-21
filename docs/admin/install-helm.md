@@ -65,11 +65,14 @@ except `listen` and `health`, which the chart sets.
 
 ## 3. Install
 
-The chart is in the `charts/bosun` directory of the source repository:
+Install the chart of a [release](releases.md). It runs the image of the same
+release:
 
 ```sh
-git clone https://github.com/FlogFr/bosun.git
-helm install bosun ./bosun/charts/bosun --namespace bosun --values values.yaml
+VERSION=v0.1.0
+helm install bosun \
+  "https://github.com/FlogFr/bosun/releases/download/$VERSION/bosun-${VERSION#v}.tgz" \
+  --namespace bosun --values values.yaml
 kubectl -n bosun rollout status deployment/bosun
 ```
 
@@ -127,7 +130,7 @@ subjects:
 | `tls.secretName` | `""` | Required. Secret of type `kubernetes.io/tls` with the gateway certificate. |
 | `replicaCount` | `2` | Number of Bosun pods. |
 | `image.repository` | `ghcr.io/flogfr/bosun` | Image to run. |
-| `image.tag` | chart `appVersion` | Image tag. |
+| `image.tag` | the chart's release, `v<appVersion>` | Image tag. |
 | `image.pullPolicy` | `IfNotPresent` | Image pull policy. |
 | `imagePullSecrets` | `[]` | Secrets to pull the image. |
 | `serviceAccount.create` | `true` | Create the ServiceAccount. |
@@ -147,9 +150,14 @@ subjects:
 ## Upgrade and uninstall
 
 ```sh
-helm upgrade bosun ./bosun/charts/bosun --namespace bosun --values values.yaml
+VERSION=v0.2.0
+helm upgrade bosun \
+  "https://github.com/FlogFr/bosun/releases/download/$VERSION/bosun-${VERSION#v}.tgz" \
+  --namespace bosun --values values.yaml
 helm uninstall bosun --namespace bosun
 ```
+
+Read the release notes before you upgrade: see [Versions](releases.md#versions).
 
 On `SIGTERM`, a pod stops being ready, stops accepting connections and gives
 requests in progress up to 25 seconds to finish, so a rolling upgrade does not

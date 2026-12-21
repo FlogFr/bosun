@@ -9,6 +9,8 @@ user. Bosun runs in front of one cluster: run one Bosun per cluster.
 ## Install
 
 - [Install with Helm](install-helm.md): run Bosun in a Kubernetes cluster.
+- [Download a release](releases.md): versions, image tags, archives and
+  checksums.
 - [Run outside a cluster](outside-cluster.md): as a container or a systemd
   service.
 - [Build from source](build.md): binary and container image for amd64 and

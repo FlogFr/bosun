@@ -21,7 +21,8 @@ request is:
 | `docs/`      | User and administrator documentation, built to HTML  | How to **use and run** Bosun |
 | code         | `cmd/`, `internal/`, `charts/`, … (Go, Helm)         | **How** it works             |
 | `Dockerfile` | Container image for `linux/amd64` and `linux/arm64`  | How it ships                 |
-| `test/`      | Chart tests and end-to-end tests (build tags)        | —                            |
+| `test/`      | Chart, end-to-end and release tests                  | —                            |
+| `.github/`   | CI and release pipeline (GitHub Actions, ADR-0009)   | —                            |
 | `hack/`      | Dev scripts (`spec-check.sh`, `image-test.sh`, …)    | —                            |
 
 Stack: Go (ADR-0003), Kubernetes ecosystem libraries, OpenTelemetry, structured
@@ -368,23 +369,28 @@ Run `make` alone to list every target.
 
 | Command                         | Purpose                                                              |
 |---------------------------------|----------------------------------------------------------------------|
-| `make check`                    | Every check that needs no Docker: spec-check, lint, test, test-chart, test-e2e, build-all, docs. Run it before every commit. |
+| `make check`                    | Every check that needs no Docker: spec-check, lint, test, test-chart, test-e2e, test-dist, docs. Run it before every commit. |
 | `make test`                     | Unit tests with the race detector. Filters: `SPEC=<ID or PREFIX>`, `RUN=<regex>`, `PKG=<package>`. |
 | `make test-chart`               | Render the Helm chart with a pinned helm (installed in `bin/tools/`) and check it. |
 | `make test-e2e`                 | End-to-end tests: Bosun in front of a real kube-apiserver and etcd (pinned binaries in `bin/tools/`). |
+| `make test-dist`                | Package a test release (`make dist`) and check its archives, checksums and chart. |
 | `make test-docker`              | Unit tests inside Docker. No local Go needed.                        |
 | `make test-image`               | Build the image for amd64 and arm64, then check its platform, its non-root user and `--version`. |
 | `make bench`                    | Benchmarks with memory stats (`RUN=<regex>`)                         |
 | `make lint`                     | `gofmt`, `go vet`, and `golangci-lint` (pinned version, installed in `bin/tools/` on first run) |
 | `make spec-check`               | Traceability between specs and code/tests                            |
 | `make build` / `make build-all` | Binary for this machine / for every platform, in `bin/`              |
-| `make image` / `make images`    | Image for this machine / multi-arch image (`PUSH=1` pushes to `IMAGE`) |
+| `make dist`                     | Package and check a release in `dist/` (`VERSION=vX.Y.Z`)            |
+| `make image` / `make images`    | Image for this machine / multi-arch image (`PUSH=1` pushes to `IMAGE`, `LATEST=1` also tags `latest`) |
 | `make docs` / `make docs-serve` | Build the HTML docs into `site/` (strict) / live preview on port 8000 |
 
 When you add a kind of check, add its target and keep this table up to date.
 
 Commits follow Conventional Commits: `feat(authn): …`, `fix(audit): …`,
 `spec(proxy): …`, `docs: …`, `refactor: …`. Make one logical change per commit.
+The type matters: every merge to `main` is released, and its version comes
+from the commit types (DIST-004). Mark a breaking change with `!` or a
+`BREAKING CHANGE:` footer.
 Add a footer that lists the requirements involved:
 `Refs: AUTHN-001, AUDIT-002`.
 

@@ -41,8 +41,9 @@ docker run -d --name bosun --restart unless-stopped \
 
 ## As a systemd service
 
-Build the binary ([Build from source](build.md)), copy it to
-`/usr/local/bin/bosun`, and create a user for it:
+Download the binary of a release ([Download a release](releases.md)) or build
+it ([Build from source](build.md)), copy it to `/usr/local/bin/bosun`, and
+create a user for it:
 
 ```sh
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin bosun

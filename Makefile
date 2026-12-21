@@ -19,19 +19,21 @@ HELM      := $(HELM_DIR)/helm
 # Kubernetes version of the kube-apiserver and etcd used by test-e2e.
 ENVTEST_K8S_VERSION ?= 1.37.0
 ENVTEST_DIR := bin/tools/envtest-$(ENVTEST_K8S_VERSION)
+DIST_DIR  ?= dist
+# Spec: DIST-007
 LDFLAGS   := -s -w -X main.version=$(VERSION)
 
 empty :=
 space := $(empty) $(empty)
 comma := ,
 
-.PHONY: help check spec-check lint test test-chart test-e2e test-docker test-image bench \
-        build build-all image images docs docs-serve clean
+.PHONY: help check spec-check lint test test-chart test-e2e test-dist test-docker test-image bench \
+        build build-all dist image images docs docs-serve clean
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
 
-check: spec-check lint test test-chart test-e2e build-all docs ## Run all checks that need no Docker (before every commit)
+check: spec-check lint test test-chart test-e2e test-dist docs ## Run all checks that need no Docker (before every commit)
 
 spec-check: ## Verify traceability between specs and code/tests
 	@hack/spec-check.sh
@@ -50,6 +52,11 @@ test-chart: $(HELM) ## Render and check the Helm chart with a pinned helm
 
 test-e2e: $(ENVTEST_DIR)/.installed ## End-to-end tests against a real kube-apiserver (no cluster needed)
 	ENVTEST_DIR='$(abspath $(ENVTEST_DIR))' $(GO) test -tags e2e -race -count=1 ./test/e2e/
+
+# Decision: package a release with a fixed test version into bin/, so that
+# the check never touches dist/, where a real release may be waiting.
+test-dist: ## Package a test release and check its archives, checksums and chart
+	@$(MAKE) --no-print-directory dist VERSION=v0.0.0-test DIST_DIR=bin/dist-test
 
 # Decision: helm is installed at a pinned version from source, like
 # golangci-lint, so the chart tests do not depend on what is on PATH.
@@ -101,13 +108,18 @@ build-all: ## Cross-compile bin/bosun-<os>-<arch> for every platform in PLATFORM
 	    -o bin/bosun-$$os-$$arch ./cmd/bosun || exit 1; \
 	done
 
+# Spec: DIST-005, DIST-007
+dist: build-all $(HELM) ## Package and check a release in dist/: archives, SHA256SUMS, chart (VERSION=vX.Y.Z)
+	hack/dist.sh '$(VERSION)' '$(DIST_DIR)' '$(abspath $(HELM))' '$(PLATFORMS)'
+	hack/dist-check.sh '$(DIST_DIR)' '$(VERSION)' '$(abspath $(HELM))' '$(PLATFORMS)'
+
 image: ## Build the container image for this machine ($(IMAGE):$(VERSION))
 	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
 
-# Spec: DIST-001
-images: ## Build the image for all PLATFORMS in one manifest; PUSH=1 pushes it
+# Spec: DIST-001, DIST-006
+images: ## Build the image for all PLATFORMS in one manifest; PUSH=1 pushes it, LATEST=1 also tags latest
 	docker buildx build --platform $(subst $(space),$(comma),$(strip $(PLATFORMS))) \
-	  --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) \
+	  --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) $(if $(LATEST),-t $(IMAGE):latest) \
 	  $(if $(PUSH),--push,--output type=cacheonly) .
 
 ## ---- Docs --------------------------------------------------------------
@@ -125,5 +137,9 @@ docs: $(DOCS_VENV)/.installed ## Build the HTML documentation into site/ (strict
 docs-serve: $(DOCS_VENV)/.installed ## Live preview on http://localhost:8000
 	$(DOCS_VENV)/bin/zensical serve
 
+# print-VAR prints a variable, for scripts: `make -s print-IMAGE`.
+print-%:
+	@echo '$($*)'
+
 clean: ## Remove build outputs and the docs toolchain
-	rm -rf bin site $(DOCS_VENV)
+	rm -rf bin dist site $(DOCS_VENV)

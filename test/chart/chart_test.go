@@ -152,6 +152,29 @@ func TestChart_Probes(t *testing.T) {
 	}
 }
 
+// Verifies: HELM-004
+func TestChart_DefaultImageIsTheChartsRelease(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(chartDir, "Chart.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var chart struct {
+		AppVersion string `json:"appVersion"`
+	}
+	if err := yaml.Unmarshal(data, &chart); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ values, want string }{
+		{baseValues, "ghcr.io/flogfr/bosun:v" + chart.AppVersion},
+		{baseValues + "image:\n  tag: v9.9.9\n", "ghcr.io/flogfr/bosun:v9.9.9"},
+	} {
+		c := get(render(t, tc.values)["Deployment/bosun"], "spec", "template", "spec", "containers", 0)
+		if got := get(c, "image"); got != tc.want {
+			t.Errorf("image = %v, want %s", got, tc.want)
+		}
+	}
+}
+
 // The configuration file the chart writes is valid for Bosun, and matches the
 // container's ports and mounts.
 func TestChart_ConfigIsValid(t *testing.T) {

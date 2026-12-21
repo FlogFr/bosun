@@ -3,6 +3,8 @@ apiVersion: v2
 name: bosun
 description: Authenticating, auditing gateway for the Kubernetes API
 type: application
+# Decision: ADR-0009 — placeholders for a chart used from a checkout; each
+# release packages the chart with its own version in both fields.
 version: 0.1.0
 appVersion: "0.1.0"
 home: https://github.com/FlogFr/bosun

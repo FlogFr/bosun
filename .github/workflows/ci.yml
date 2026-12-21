@@ -1,0 +1,82 @@
+# Continuous integration and releases.
+#
+# Every pull request and every push to main runs `make check` and
+# `make test-image` on both platforms. A push to main that passes them all
+# becomes a release.
+#
+# Spec: DIST-003, DIST-005, DIST-006
+# Decision: ADR-0009 — the workflow only calls make targets and hack/ scripts,
+# the same ones contributors run. Only first-party actions/* actions are used.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Decision: read-only by default; only the release job may write.
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels its previous run. Each push to main
+  # keeps its own run: the release job below serializes the releases.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: make check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: make check
+
+  image:
+    name: make test-image (${{ matrix.platform }})
+    # Decision: test each image on a runner of its own architecture, so that
+    # its binary runs natively, without QEMU.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: make test-image PLATFORMS=${{ matrix.platform }}
+
+  release:
+    name: Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, image]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # the release and its tag
+      packages: write # the image on ghcr.io
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # every commit and tag, for hack/next-version.sh
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Set up a multi-platform image builder
+        run: docker buildx create --use --name bosun-release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: hack/release.sh
