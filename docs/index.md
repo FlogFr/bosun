@@ -1,5 +1,7 @@
 # Bosun
 
+![Bosun logo: a brass boatswain's call on a navy badge](assets/logo.svg){ width="120" }
+
 Bosun is an open-source gateway for the Kubernetes API. It sits between your
 clients (`kubectl`, CI jobs, dashboards) and the Kubernetes API server, and makes
 sure every request is:
@@ -9,8 +11,8 @@ sure every request is:
 - **forwarded** to the Kubernetes API, where Kubernetes RBAC still applies.
 
 !!! warning "Early development"
-    Bosun is not released yet. Authentication with Keycloak, Google and other
-    OIDC providers, request logs and the Helm chart are available; audit
+    Bosun is in early development. Authentication with Keycloak, Google and
+    other OIDC providers, request logs and the Helm chart are available; audit
     events and traces are not yet.
 
 ## Where to start

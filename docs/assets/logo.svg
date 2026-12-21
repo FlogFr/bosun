@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="bosun-logo-title">
+  <title id="bosun-logo-title">Bosun: a boatswain's call on a navy badge</title>
+  <defs>
+    <linearGradient id="bosun-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f5a9e"/>
+      <stop offset="1" stop-color="#0b2545"/>
+    </linearGradient>
+    <linearGradient id="bosun-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.55" stop-color="#f4b740"/>
+      <stop offset="1" stop-color="#d98e1f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#bosun-sea)"/>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#ffe08a" stroke-opacity="0.45"
+          stroke-width="7" stroke-linecap="round" stroke-dasharray="1 20"/>
+  <g transform="translate(4 -12)">
+  <!-- Sound waves: the bosun calls the crew. -->
+  <g fill="none" stroke="#ffe08a" stroke-linecap="round" stroke-width="14">
+    <path d="M351.4 177.5 A 44 44 0 0 1 379.9 201.4" stroke-opacity="0.95"/>
+    <path d="M359.7 146.6 A 76 76 0 0 1 408.9 187.9" stroke-opacity="0.7"/>
+    <path d="M368 115.7 A 108 108 0 0 1 437.9 174.4" stroke-opacity="0.45"/>
+  </g>
+  <!-- The boatswain's call: keel and shackle, gun, buoy. -->
+  <path d="M168 326 L 300 290 L 322 322 Q 262 384 168 326 Z" fill="url(#bosun-brass)"/>
+  <circle cx="252" cy="372" r="16" fill="none" stroke="url(#bosun-brass)" stroke-width="9"/>
+  <path d="M120 334 Q 210 312 296 282" fill="none" stroke="url(#bosun-brass)"
+        stroke-width="36" stroke-linecap="round"/>
+  <circle cx="108" cy="338" r="23" fill="url(#bosun-brass)"/>
+  <circle cx="108" cy="338" r="9" fill="#0b2545"/>
+  <circle cx="330" cy="270" r="62" fill="url(#bosun-brass)"/>
+  <ellipse cx="340" cy="222" rx="22" ry="10" fill="#0b2545"/>
+  <ellipse cx="306" cy="252" rx="17" ry="10" fill="#fff6d8" fill-opacity="0.55" transform="rotate(-30 306 252)"/>
+  </g>
+</svg>

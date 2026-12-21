@@ -13,6 +13,8 @@ exclude_docs: |
 
 theme:
   name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
   features:
     - navigation.sections
     - navigation.top
@@ -60,6 +62,7 @@ nav:
       - admin/index.md
       - Install:
           - admin/install-helm.md
+          - admin/releases.md
           - admin/outside-cluster.md
           - admin/build.md
       - Connect:
